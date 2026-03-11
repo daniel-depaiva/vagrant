@@ -1,0 +1,56 @@
+---
+- hosts: web
+  become: yes
+  vars_files:
+    - vars/default.yml
+  gather_facts: true
+  tasks:
+    - name: 'Instalação de pacotes webserver'
+      apt:
+        pkg:
+          - php7.4
+          - php-pear
+          - php7.4-curl
+          - php7.4-gd
+          - php7.4-intl
+          - php7.4-xmlrpc
+          - php7.4-mysql
+          - apache2
+          - python3-mysqldb
+          - wget
+          - zip
+          - curl
+          - vim
+        state: present
+      when: ansible_os_family == 'Debian'
+
+    - name: 'Garantir que o diretório pai existe'
+      file:
+        path: /srv/www
+        state: directory
+        owner: "{{ app_user }}"
+        mode: '0775'
+
+    - name: 'Download e Extração do arquivo da aplicação'
+      unarchive:
+        # Link direto para o ZIP gerado pelo GitHub do repositório correto
+        src: https://github.com/rogerramossilva/devops-112025/archive/refs/heads/main.zip
+        dest: /tmp
+        remote_src: yes
+
+    - name: 'Mover a pasta web para /srv/www/express'
+      shell: |
+        # Remove a pasta se ela já existir para não dar erro no mv
+        rm -rf /srv/www/express
+        # Move apenas a subpasta 'web' para o destino final com o nome 'express'
+        mv /tmp/devops-112025-main/web /srv/www/express
+        # Ajusta as permissões após mover
+        chown -R {{ app_user }}:{{ app_user }} /srv/www/express
+      args:
+        # Garante que o comando só rode se a pasta de origem existir
+        creates: /srv/www/express
+    - name: 'Substitui IP de Conexão com o Banco'
+      replace:
+        path: /srv/www/express/backup.php
+        regexp: '192\.168\.1\.20'
+        replace: '172.17.177.102'
