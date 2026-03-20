@@ -6,7 +6,7 @@ Vagrant.configure("2") do |config|
     control.vm.hostname = "control"
     control.vm.network "private_network", ip: "172.17.177.100"
     control.vm.provider "virtualbox" do |vb|
-        vb.memory = "2048"
+        vb.memory = "4096"
         vb.cpus = 2
         vb.name = "control"
     end
@@ -14,7 +14,15 @@ Vagrant.configure("2") do |config|
         al.playbook =  "playbook.yml"
         al.install_mode = "pip"
     end
-  end
+    control.vm.provision "ansible_local" do |al|
+        al.playbook =  "dockerinstall.yml"
+        al.install_mode = "pip"
+    end
+        control.vm.provision "ansible_local" do |al|
+        al.playbook =  "installjenkins.yml"
+        al.install_mode = "pip"
+    end
+end
 
   config.vm.define "web" do |web|
     web.vm.box = "shekeriev/debian-11"

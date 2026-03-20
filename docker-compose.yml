@@ -1,0 +1,57 @@
+services:
+  nginx:
+    build:
+      dockerfile: ./Dockerfilenginx
+      context: .
+    image: rogerramossilva/nginx:1.0
+    container_name: nginx
+    ports:
+      - "8080:80"  # Alterei para 8080 para evitar o erro de porta ocupada
+    networks:
+      - redelocal
+    depends_on:
+      - web1
+      - web2
+      - web3
+
+  db:
+    build:
+      dockerfile: ./Dockerfiledb
+      context: .
+    image: danielprodrigues/banco_mariadb:latest
+    container_name: db
+    networks:
+      - redelocal
+    ports:
+      - "3306:3306"
+
+  web1:
+    build:
+      dockerfile: ./Dockerfileweb
+      context: .
+    image: danielprodrigues/apache_web:latest
+    container_name: web1
+    networks:
+      - redelocal
+    depends_on:
+      - db
+
+  web2:
+    image: danielprodrigues/apache_web:latest
+    container_name: web2
+    networks:
+      - redelocal
+    depends_on:
+      - db
+
+  web3:
+    image: danielprodrigues/apache_web:latest
+    container_name: web3
+    networks:
+      - redelocal
+    depends_on:
+      - db
+
+networks:
+  redelocal:
+    external: true
